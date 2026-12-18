@@ -1,6 +1,10 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from uuid import UUID
 from typing import Literal, Optional
+
+from src.domain.entities.specialization import Specialization
+from src.domain.enums import Grade, Department
+
 
 @dataclass
 class User:
@@ -11,8 +15,9 @@ class User:
     first_name: str
     last_name: str
     patronymic: str
-    is_student: str
+    is_student: bool
     age: int
-    course: Literal[1, 2, 3, 4] = field(default=1)
     specialization: Optional[Specialization]
-    
+    department: Department
+    grade: Optional[Grade]
+    course: Literal[1, 2, 3, 4] = 1

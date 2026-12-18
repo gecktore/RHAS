@@ -1,7 +1,7 @@
-from dataclasses import dataclass, field
-from uuid import UUID
+from dataclasses import dataclass
 
-@dataclass
-class Specialisation:
+
+@dataclass(frozen=True)
+class Specialization:
     id: int
     name: str

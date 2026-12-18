@@ -1,0 +1,317 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-4789-a012-3456789abcde",
+    "name": "RHAS — СААЖ (заселение сотрудников)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "building_id",
+      "value": ""
+    },
+    {
+      "key": "bed_id",
+      "value": ""
+    },
+    {
+      "key": "employee_uuid",
+      "value": "11111111-1111-1111-1111-111111111111"
+    },
+    {
+      "key": "vs_employee_uuid",
+      "value": "22222222-2222-2222-2222-222222222222"
+    },
+    {
+      "key": "student_uuid",
+      "value": "33333333-3333-3333-3333-333333333333"
+    },
+    {
+      "key": "platform_base_url",
+      "value": "https://platform-143-246-41-169.sslip.io"
+    },
+    {
+      "key": "platform_api_key",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Buildings",
+      "item": [
+        {
+          "name": "POST Создать дом",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set('building_id', data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Корпус А\",\n  \"address\": \"ул. Проектная, д. 1\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/buildings"
+          }
+        },
+        {
+          "name": "GET Список домов",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/buildings?limit=20&offset=0"
+          }
+        },
+        {
+          "name": "GET Получить дом",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/buildings/{{building_id}}"
+          }
+        },
+        {
+          "name": "PATCH Обновить дом",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Корпус А (обновлён)\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/buildings/{{building_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Apartments",
+      "item": [
+        {
+          "name": "POST Сгенерировать квартиры и места",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json();",
+                  "if (data.beds && data.beds.length > 0) {",
+                  "  pm.collectionVariables.set('bed_id', data.beds[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  { \"floor\": 1, \"grade\": \"ms\", \"apartments_count\": 1 },\n  { \"floor\": 2, \"grade\": \"c\", \"apartments_count\": 1 },\n  { \"floor\": 4, \"grade\": \"vs\", \"apartments_count\": 1 },\n  { \"floor\": 5, \"grade\": \"gs\", \"apartments_count\": 1 }\n]"
+            },
+            "url": "{{base_url}}/api/v1/buildings/{{building_id}}/apartments/generate"
+          }
+        },
+        {
+          "name": "POST Повторная генерация (ожидается 409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 Conflict', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  { \"floor\": 4, \"grade\": \"vs\", \"apartments_count\": 1 }\n]"
+            },
+            "url": "{{base_url}}/api/v1/buildings/{{building_id}}/apartments/generate"
+          }
+        },
+        {
+          "name": "GET Свободные квартиры (фильтр по дому и грейду)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/apartments/available?building_id={{building_id}}&grade=ms&limit=20&offset=0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Employees & Assignments",
+      "item": [
+        {
+          "name": "GET Сотрудники через сервис",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/employees?grade=ms"
+          }
+        },
+        {
+          "name": "POST Ручное заселение (ms)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employee_uuid\": \"{{employee_uuid}}\",\n  \"bed_id\": \"{{bed_id}}\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/assignments/manual"
+          }
+        },
+        {
+          "name": "POST Автоматическое заселение (vs)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employee_uuid\": \"{{vs_employee_uuid}}\",\n  \"building_id\": \"{{building_id}}\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/assignments/auto"
+          }
+        },
+        {
+          "name": "POST Заселение студента (ожидается 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employee_uuid\": \"{{student_uuid}}\",\n  \"building_id\": \"{{building_id}}\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/assignments/auto"
+          }
+        },
+        {
+          "name": "DELETE Дом с жильцами (ожидается 409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 Conflict', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/api/v1/buildings/{{building_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Platform (напрямую)",
+      "item": [
+        {
+          "name": "GET /users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-KEY",
+                "value": "{{platform_api_key}}"
+              }
+            ],
+            "url": "{{platform_base_url}}/users"
+          }
+        },
+        {
+          "name": "GET /users/{uuid}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-KEY",
+                "value": "{{platform_api_key}}"
+              }
+            ],
+            "url": "{{platform_base_url}}/users/{{employee_uuid}}"
+          }
+        },
+        {
+          "name": "GET /specializations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-KEY",
+                "value": "{{platform_api_key}}"
+              }
+            ],
+            "url": "{{platform_base_url}}/specializations"
+          }
+        }
+      ]
+    }
+  ]
+}

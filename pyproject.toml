@@ -1,15 +1,29 @@
-[buid-system]
+[build-system]
 requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
+
 [project]
-name = "RHAS" # rental housing administration service
+name = "RHAS"
 version = "0.1.0"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi",
     "uvicorn",
+    "pydantic",
+    "sqlalchemy",
+    "aiosqlite",
+    "alembic",
+    "dishka",
+    "httpx",
+    "python-dotenv",
+]
+
+[project.optional-dependencies]
+dev = [
     "pytest",
     "ruff",
-    "pydantic",
 ]
+
+[tool.setuptools.packages.find]
+include = ["src*"]
